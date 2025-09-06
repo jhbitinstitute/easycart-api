@@ -1,0 +1,355 @@
+openapi: 3.0.4
+info:
+  description: "A shopping cart system that allows users to browse products, add items\
+    \ to a cart, place orders, and make payments."
+  title: Easy Cart - OpenAPI 3.0
+  version: 1.0.0
+servers:
+- url: https://easycart.io/api/v3
+tags:
+- description: Everything about your inventory items
+  name: items
+- description: Access to easycart orders
+  name: orders
+- description: Operations about user
+  name: users
+- description: Operations about user
+  name: messages
+- description: Operations about item prices
+  name: prices
+paths:
+  /items:
+    get:
+      description: Retrieve a list of items in the inventory.
+      operationId: getItems
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Items"
+          description: Successful operation
+        "400":
+          description: Invalid ID supplied
+        "404":
+          description: Item not found
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      security:
+      - petstore_auth:
+        - write:pets
+        - read:pets
+      summary: Retrieve a list of items in the inventory.
+      tags:
+      - items
+    post:
+      description: Add a new item to the inventory.
+      operationId: addItem
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Item"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      security:
+      - petstore_auth:
+        - write:pets
+        - read:pets
+      summary: Add a new item to the inventory.
+      tags:
+      - items
+  /items/{id}:
+    delete:
+      description: Delete item with id.
+      operationId: deleteItem
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: int64
+          nullable: false
+          type: integer
+          x-nullable: false
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Delete item with id
+      tags:
+      - items
+    get:
+      operationId: findItemById
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: int64
+          nullable: false
+          type: integer
+          x-nullable: false
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+          description: successful operation
+        "400":
+          description: Invalid status value
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      security:
+      - petstore_auth:
+        - write:pets
+        - read:pets
+      summary: Finds Item by id.
+      tags:
+      - items
+    put:
+      description: Add a new item to the inventory.
+      operationId: updateItem
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: int64
+          nullable: false
+          type: integer
+          x-nullable: false
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Item"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Add a new item to the inventory.
+      tags:
+      - items
+  /items/{id}/name/{name}:
+    patch:
+      description: Add a new item to the inventory.
+      operationId: updateItemName
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: int64
+          nullable: false
+          type: integer
+          x-nullable: false
+        style: simple
+      - explode: false
+        in: path
+        name: name
+        required: true
+        schema:
+          format: int64
+          nullable: false
+          type: integer
+          x-nullable: false
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Add a new item to the inventory.
+      tags:
+      - items
+components:
+  schemas:
+    Item:
+      example:
+        flavor: flavor
+        itemType: Box
+        name: name
+        description: description
+        id: 0
+      properties:
+        id:
+          title: id
+          type: integer
+        name:
+          title: name
+          type: string
+        description:
+          title: description
+          type: string
+        itemType:
+          enum:
+          - Box
+          - single
+          title: itemType
+          type: string
+        flavor:
+          title: flavor
+          type: string
+      title: Item
+      type: object
+    Items:
+      items:
+        $ref: "#/components/schemas/Item"
+      type: array
+    Order:
+      properties:
+        id:
+          example: 10
+          format: int64
+          type: integer
+        itemId:
+          example: 198772
+          format: int64
+          type: integer
+        quantity:
+          example: 7
+          format: int32
+          type: integer
+        created:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        updated:
+          format: date-time
+          type: string
+        updatedBy:
+          type: string
+        status:
+          description: Order Status
+          enum:
+          - placed
+          - approved
+          - delivered
+          example: approved
+          type: string
+        complete:
+          type: boolean
+      type: object
+    User:
+      properties:
+        id:
+          example: 10
+          format: int64
+          type: integer
+        username:
+          example: theUser
+          type: string
+        firstName:
+          example: John
+          type: string
+        lastName:
+          example: James
+          type: string
+        email:
+          example: john@email.com
+          type: string
+        password:
+          example: "12345"
+          type: string
+        phone:
+          example: "12345"
+          type: string
+        userStatus:
+          description: User Status
+          example: 1
+          format: int32
+          type: integer
+      type: object
+    Error:
+      example:
+        code: code
+        message: message
+      properties:
+        code:
+          title: code
+          type: string
+        message:
+          title: message
+          type: string
+      required:
+      - code
+      - message
+      title: Error
+      type: object
