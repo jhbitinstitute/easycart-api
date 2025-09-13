@@ -1,3 +1,4 @@
+asyncpg==0.29.0
 aiofiles==23.1.0
 aniso8601==7.0.0
 async-exit-stack==1.0.1
@@ -12,7 +13,7 @@ graphene==2.1.8
 graphql-core==2.3.2
 graphql-relay==2.0.1
 h11==0.16.0
-httptools>=0.3.0,<0.7.0
+httptools>=0.3.0,<0.7.0; platform_system != "Windows"
 httpx==0.28.1
 idna==3.7
 itsdangerous==1.1.0
@@ -30,7 +31,11 @@ starlette==0.40.0
 typing-extensions==4.13.2
 ujson==4.0.2
 urllib3==2.5.0
-uvicorn==0.13.4
-uvloop==0.21.0
+uvicorn==0.30.6
+watchfiles>=0.21
+uvloop==0.21.0; platform_system != "Windows"
 watchgod==0.7
 websockets==10.0
+sqlalchemy==2.0.36
+psycopg[binary]==3.2.3
+alembic==1.13.3

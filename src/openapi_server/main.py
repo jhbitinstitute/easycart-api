@@ -15,6 +15,9 @@
 from fastapi import FastAPI
 
 from openapi_server.apis.items_api import router as ItemsApiRouter
+from openapi_server.apis.messages_api import router as MessagesApiRouter
+from openapi_server.apis.orders_api import router as OrdersApiRouter
+from openapi_server.apis.prices_api import router as PricesApiRouter
 
 app = FastAPI(
     title="Easy Cart - OpenAPI 3.0",
@@ -23,3 +26,6 @@ app = FastAPI(
 )
 
 app.include_router(ItemsApiRouter)
+app.include_router(MessagesApiRouter)
+app.include_router(OrdersApiRouter)
+app.include_router(PricesApiRouter)

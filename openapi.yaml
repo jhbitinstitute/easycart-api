@@ -22,7 +22,15 @@ paths:
     get:
       description: Retrieve a list of items in the inventory.
       operationId: getItems
-      parameters: []
+      parameters:
+      - description: name of item to return
+        explode: true
+        in: query
+        name: name
+        required: false
+        schema:
+          type: string
+        style: form
       responses:
         "200":
           content:
@@ -42,22 +50,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unexpected error
-      security:
-      - petstore_auth:
-        - write:pets
-        - read:pets
       summary: Retrieve a list of items in the inventory.
       tags:
       - items
     post:
       description: Add a new item to the inventory.
       operationId: addItem
-      parameters: []
       requestBody:
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/Item"
+        description: Create a new item in the inventory
         required: true
       responses:
         "200":
@@ -76,10 +80,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unexpected error
-      security:
-      - petstore_auth:
-        - write:pets
-        - read:pets
       summary: Add a new item to the inventory.
       tags:
       - items
@@ -88,15 +88,14 @@ paths:
       description: Delete item with id.
       operationId: deleteItem
       parameters:
-      - explode: false
+      - description: ID of item to delete
+        explode: false
         in: path
         name: id
         required: true
         schema:
           format: int64
-          nullable: false
           type: integer
-          x-nullable: false
         style: simple
       responses:
         "200":
@@ -121,15 +120,14 @@ paths:
     get:
       operationId: findItemById
       parameters:
-      - explode: false
+      - description: ID of item to return
+        explode: false
         in: path
         name: id
         required: true
         schema:
           format: int64
-          nullable: false
           type: integer
-          x-nullable: false
         style: simple
       responses:
         "200":
@@ -146,10 +144,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unexpected error
-      security:
-      - petstore_auth:
-        - write:pets
-        - read:pets
       summary: Finds Item by id.
       tags:
       - items
@@ -157,21 +151,21 @@ paths:
       description: Add a new item to the inventory.
       operationId: updateItem
       parameters:
-      - explode: false
+      - description: ID of item to return
+        explode: false
         in: path
         name: id
         required: true
         schema:
           format: int64
-          nullable: false
           type: integer
-          x-nullable: false
         style: simple
       requestBody:
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/Item"
+        description: Create a new item in the inventory
         required: true
       responses:
         "200":
@@ -198,25 +192,23 @@ paths:
       description: Add a new item to the inventory.
       operationId: updateItemName
       parameters:
-      - explode: false
+      - description: ID of item to return
+        explode: false
         in: path
         name: id
         required: true
         schema:
           format: int64
-          nullable: false
           type: integer
-          x-nullable: false
         style: simple
-      - explode: false
+      - description: new value of name for item with id
+        explode: false
         in: path
         name: name
         required: true
         schema:
           format: int64
-          nullable: false
           type: integer
-          x-nullable: false
         style: simple
       responses:
         "200":
@@ -238,6 +230,174 @@ paths:
       summary: Add a new item to the inventory.
       tags:
       - items
+  /prices:
+    get:
+      description: Retrieve a list of prices in the inventory.
+      operationId: getPrices
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prices"
+          description: Successful operation
+        "400":
+          description: Invalid ID supplied
+        "404":
+          description: Price not found
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Retrieve a list of prices in the inventory.
+      tags:
+      - prices
+    post:
+      description: Add a new Price to the inventory.
+      operationId: addPrice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Price"
+        description: Create a new Price in the inventory
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Price"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Add a new Price to the inventory.
+      tags:
+      - prices
+  /orders:
+    get:
+      description: Retrieve a list of orders in the inventory.
+      operationId: getOrders
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Orders"
+          description: Successful operation
+        "400":
+          description: Invalid ID supplied
+        "404":
+          description: Order not found
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Retrieve a list of orders in the inventory.
+      tags:
+      - orders
+    post:
+      description: Add a new Order to the inventory.
+      operationId: addOrder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Order"
+        description: Create a new Order in the inventory
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Add a new Order to the inventory.
+      tags:
+      - orders
+  /messages:
+    get:
+      description: Retrieve a list of messages in the inventory.
+      operationId: getMessages
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Messages"
+          description: Successful operation
+        "400":
+          description: Invalid ID supplied
+        "404":
+          description: Message not found
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Retrieve a list of messages in the inventory.
+      tags:
+      - messages
+    post:
+      description: Add a new Message to the inventory.
+      operationId: addMessage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Message"
+        description: Create a new Message in the inventory
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+          description: Successful operation
+        "400":
+          description: Invalid input
+        "422":
+          description: Validation exception
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unexpected error
+      summary: Add a new Message to the inventory.
+      tags:
+      - messages
 components:
   schemas:
     Item:
@@ -272,29 +432,77 @@ components:
       items:
         $ref: "#/components/schemas/Item"
       type: array
-    Order:
+    Prices:
+      items:
+        $ref: "#/components/schemas/Price"
+      type: array
+    Price:
+      example:
+        itemId: 10
+        amount: 23.5
+        id: 10
       properties:
         id:
           example: 10
           format: int64
+          title: id
+          type: integer
+        itemId:
+          example: 10
+          format: int64
+          title: itemId
+          type: integer
+        amount:
+          example: 23.5
+          format: double
+          title: amount
+          type: number
+      title: Price
+      type: object
+    Orders:
+      items:
+        $ref: "#/components/schemas/Order"
+      type: array
+    Order:
+      example:
+        itemId: 198772
+        quantity: 7
+        updatedBy: updatedBy
+        createdBy: createdBy
+        created: 2000-01-23T04:56:07.000+00:00
+        id: 10
+        complete: true
+        updated: 2000-01-23T04:56:07.000+00:00
+        status: approved
+      properties:
+        id:
+          example: 10
+          format: int64
+          title: id
           type: integer
         itemId:
           example: 198772
           format: int64
+          title: itemId
           type: integer
         quantity:
           example: 7
           format: int32
+          title: quantity
           type: integer
         created:
           format: date-time
+          title: created
           type: string
         createdBy:
+          title: createdBy
           type: string
         updated:
           format: date-time
+          title: updated
           type: string
         updatedBy:
+          title: updatedBy
           type: string
         status:
           description: Order Status
@@ -303,9 +511,12 @@ components:
           - approved
           - delivered
           example: approved
+          title: status
           type: string
         complete:
+          title: complete
           type: boolean
+      title: Order
       type: object
     User:
       properties:
@@ -336,6 +547,31 @@ components:
           example: 1
           format: int32
           type: integer
+      type: object
+    Messages:
+      items:
+        $ref: "#/components/schemas/Message"
+      type: array
+    Message:
+      example:
+        orderId: orderId
+        name: 6
+        id: 0
+        message: message
+      properties:
+        id:
+          title: id
+          type: integer
+        name:
+          title: name
+          type: integer
+        message:
+          title: message
+          type: string
+        orderId:
+          title: orderId
+          type: string
+      title: Message
       type: object
     Error:
       example:

@@ -3,8 +3,8 @@
 from fastapi.testclient import TestClient
 
 
-from pydantic import Field, StrictInt  # noqa: F401
-from typing import Any, List  # noqa: F401
+from pydantic import Field, StrictInt, StrictStr  # noqa: F401
+from typing import Any, List, Optional  # noqa: F401
 from typing_extensions import Annotated  # noqa: F401
 from openapi_server.models.error import Error  # noqa: F401
 from openapi_server.models.item import Item  # noqa: F401
@@ -76,7 +76,7 @@ def test_get_items(client: TestClient):
 
     Retrieve a list of items in the inventory.
     """
-
+    params = [("name", 'name_example')]
     headers = {
         "Authorization": "Bearer special-key",
     }
@@ -85,6 +85,7 @@ def test_get_items(client: TestClient):
     #    "GET",
     #    "/items",
     #    headers=headers,
+    #    params=params,
     #)
 
     # uncomment below to assert the status code of the HTTP response

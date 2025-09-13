@@ -1,11 +1,13 @@
 # coding: utf-8
 
+import os
 from typing import Dict, List  # noqa: F401
 import importlib
 import pkgutil
 
 from openapi_server.apis.items_api_base import BaseItemsApi
 import openapi_server.impl
+from sqlalchemy.orm import Session
 
 from fastapi import (  # noqa: F401
     APIRouter,
@@ -23,11 +25,14 @@ from fastapi import (  # noqa: F401
 )
 
 from openapi_server.models.extra_models import TokenModel  # noqa: F401
-from pydantic import StrictInt
-from typing import Any, List
+from pydantic import Field, StrictInt, StrictStr
+from typing import Any, List, Optional
+from typing_extensions import Annotated
 from openapi_server.models.error import Error
 from openapi_server.models.item import Item
-
+from openapi_server.config.db import get_db
+from openapi_server.entity.schema import ItemRead
+from openapi_server.entity.item_entity import Item as ItemModel
 
 router = APIRouter()
 
@@ -49,7 +54,7 @@ for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
     response_model_by_alias=True,
 )
 async def add_item(
-    item: Item = Body(None, description=""),
+    item: Annotated[Item, Field(description="Create a new item in the inventory")] = Body(None, description="Create a new item in the inventory"),
 ) -> Item:
     """Add a new item to the inventory."""
     if not BaseItemsApi.subclasses:
@@ -70,7 +75,7 @@ async def add_item(
     response_model_by_alias=True,
 )
 async def delete_item(
-    id: StrictInt = Path(..., description=""),
+    id: Annotated[StrictInt, Field(description="ID of item to delete")] = Path(..., description="ID of item to delete"),
 ) -> Item:
     """Delete item with id."""
     if not BaseItemsApi.subclasses:
@@ -90,7 +95,7 @@ async def delete_item(
     response_model_by_alias=True,
 )
 async def find_item_by_id(
-    id: StrictInt = Path(..., description=""),
+    id: Annotated[StrictInt, Field(description="ID of item to return")] = Path(..., description="ID of item to return"),
 ) -> Item:
     if not BaseItemsApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
@@ -100,22 +105,27 @@ async def find_item_by_id(
 @router.get(
     "/items",
     responses={
-        200: {"model": List[Item], "description": "Successful operation"},
-        400: {"description": "Invalid ID supplied"},
-        404: {"description": "Item not found"},
+        200: {"description": "Successful operation"},
+        400: {"description": "Invalid query supplied"},
+        404: {"description": "No items found"},
         422: {"description": "Validation exception"},
-        "default": {"model": Error, "description": "Unexpected error"},
+        "default": {"description": "Unexpected error"},
     },
     tags=["items"],
     summary="Retrieve a list of items in the inventory.",
+    response_model=List[Item],
     response_model_by_alias=True,
 )
-async def get_items(
+def get_items(
+    name: Optional[str] = Query(None, alias="name", description="Filter by item name (case-insensitive)"),
+    db: Session = Depends(get_db),
 ) -> List[Item]:
-    """Retrieve a list of items in the inventory."""
-    if not BaseItemsApi.subclasses:
-        raise HTTPException(status_code=500, detail="Not implemented")
-    return await BaseItemsApi.subclasses[0]().get_items()
+    """Retrieve a list of items in the inventory, optionally filtered by name."""
+    q = db.query(ItemModel)
+    if name:
+        q = q.filter(ItemModel.name.ilike(f"%{name}%"))
+    items = q.order_by(ItemModel.id.asc()).all()
+    return items
 
 
 @router.put(
@@ -131,8 +141,8 @@ async def get_items(
     response_model_by_alias=True,
 )
 async def update_item(
-    id: StrictInt = Path(..., description=""),
-    item: Item = Body(None, description=""),
+    id: Annotated[StrictInt, Field(description="ID of item to return")] = Path(..., description="ID of item to return"),
+    item: Annotated[Item, Field(description="Create a new item in the inventory")] = Body(None, description="Create a new item in the inventory"),
 ) -> Item:
     """Add a new item to the inventory."""
     if not BaseItemsApi.subclasses:
@@ -153,8 +163,8 @@ async def update_item(
     response_model_by_alias=True,
 )
 async def update_item_name(
-    id: StrictInt = Path(..., description=""),
-    name: StrictInt = Path(..., description=""),
+    id: Annotated[StrictInt, Field(description="ID of item to return")] = Path(..., description="ID of item to return"),
+    name: Annotated[StrictInt, Field(description="new value of name for item with id")] = Path(..., description="new value of name for item with id"),
 ) -> Item:
     """Add a new item to the inventory."""
     if not BaseItemsApi.subclasses:
